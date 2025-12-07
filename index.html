@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lufthansa Group | Crew Portal</title>
+    <style>
+        /* --- LUFTHANSA STYLE & CSS --- */
+        :root {
+            --lh-blue: #05164D;
+            --lh-yellow: #FFB100;
+            --lh-grey: #e6e6e6;
+            --lh-text: #333333;
+            --bg-light: #f4f6f8;
+            --card-bg: #ffffff;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; }
+        
+        body { background-color: var(--bg-light); color: var(--lh-text); overflow-x: hidden; }
+
+        /* Utilities */
+        .hidden { display: none !important; }
+        .btn {
+            background-color: var(--lh-blue); color: white; border: none; padding: 10px 20px;
+            cursor: pointer; font-weight: bold; border-radius: 4px; transition: 0.3s;
+            text-transform: uppercase; letter-spacing: 1px;
+        }
+        .btn:hover { background-color: #0b2a8a; }
+        .btn-yellow { background-color: var(--lh-yellow); color: var(--lh-blue); }
+        .btn-yellow:hover { background-color: #ffcc00; }
+        .section-title { color: var(--lh-blue); border-bottom: 2px solid var(--lh-yellow); padding-bottom: 10px; margin-bottom: 20px; }
+
+        /* 1. Intro Animation */
+        #intro-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: var(--lh-blue); z-index: 1000;
+            display: flex; justify-content: center; align-items: center; flex-direction: column;
+            color: white; animation: fadeOut 1s ease-in-out 3s forwards; pointer-events: none;
+        }
+        .crane-logo { font-size: 3rem; margin-bottom: 20px; color: var(--lh-yellow); animation: flyIn 1.5s ease-out; }
+        @keyframes flyIn { from { transform: translateY(50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        @keyframes fadeOut { to { opacity: 0; visibility: hidden; } }
+
+        /* 2. Login Screen */
+        #login-screen {
+            height: 100vh; display: flex; align-items: center; justify-content: center;
+            background: linear-gradient(rgba(5, 22, 77, 0.8), rgba(5, 22, 77, 0.8)), url('https://images.unsplash.com/photo-1436491865332-7a61a109cc05?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80');
+            background-size: cover; background-position: center;
+        }
+        .login-box {
+            background: white; padding: 40px; border-radius: 8px; box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            width: 350px; text-align: center; border-top: 5px solid var(--lh-yellow);
+        }
+        .login-input {
+            width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ccc; border-radius: 4px;
+        }
+
+        /* 3. Main Interface */
+        header {
+            background-color: var(--lh-blue); color: white; padding: 0 20px; height: 60px;
+            display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100;
+        }
+        .nav-link { margin-left: 20px; cursor: pointer; opacity: 0.8; transition: 0.2s; }
+        .nav-link:hover, .nav-link.active { opacity: 1; color: var(--lh-yellow); }
+        
+        .container { max-width: 1200px; margin: 30px auto; padding: 0 20px; }
+        
+        /* Grid Layouts */
+        .grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+        .card { background: white; padding: 20px; border-radius: 6px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); transition: 0.3s; }
+        .card:hover { transform: translateY(-3px); box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        .card h3 { color: var(--lh-blue); margin-bottom: 10px; }
+
+        /* Specific Modules */
+        .flight-status-bar {
+            background: white; border-left: 5px solid var(--lh-yellow); padding: 20px;
+            margin-bottom: 30px; display: flex; justify-content: space-between; align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .generator-form { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; background: white; padding: 20px; border-radius: 6px; }
+        .full-width { grid-column: span 2; }
+        select, input { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; }
+
+        .aircraft-img { width: 100%; height: 150px; object-fit: cover; border-radius: 4px; margin-bottom: 10px; background: #eee; }
+
+        /* Rules List */
+        .rules-list { list-style: none; counter-reset: lh-counter; }
+        .rules-list li { counter-increment: lh-counter; margin-bottom: 15px; position: relative; padding-left: 40px; }
+        .rules-list li::before {
+            content: counter(lh-counter); position: absolute; left: 0; top: 0;
+            width: 30px; height: 30px; background: var(--lh-blue); color: white;
+            border-radius: 50%; text-align: center; line-height: 30px; font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="intro-screen">
+        <div class="crane-logo">✈</div> <h1>LUFTHANSA GROUP</h1>
+        <p>Welcome on board</p>
+    </div>
+
+    <div id="login-screen">
+        <div class="login-box">
+            <h2 style="color: var(--lh-blue); margin-bottom: 20px;">CREW LOGIN</h2>
+            <input type="text" id="callsign" class="login-input" placeholder="Callsign (e.g. DLH001)">
+            <input type="password" id="password" class="login-input" placeholder="Password">
+            <button class="btn btn-yellow" style="width: 100%; margin-top: 10px;" onclick="attemptLogin()">Login</button>
+            <p id="login-error" style="color: red; margin-top: 10px; font-size: 0.9rem;" class="hidden">Invalid credentials</p>
+        </div>
+    </div>
+
+    <div id="dashboard" class="hidden">
+        <header>
+            <div style="font-weight: bold; font-size: 1.2rem;">LUFTHANSA GROUP <span style="color:var(--lh-yellow)">VA</span></div>
+            <nav>
+                <span class="nav-link" onclick="showSection('about')">О Нас</span>
+                <span class="nav-link" onclick="showSection('rules')">Правила</span>
+                <span class="nav-link" onclick="showSection('fleet')">Флот</span>
+                <span class="nav-link" onclick="showSection('destinations')">Направления</span>
+                <span class="nav-link" onclick="showSection('generator')">Генератор</span>
+                <span class="nav-link" onclick="showSection('my-flight')">Мой Рейс</span>
+            </nav>
+            <div id="pilot-name" style="font-size: 0.9rem; border: 1px solid white; padding: 5px 10px; border-radius: 20px;">Pilot</div>
+        </header>
+
+        <div class="container">
+            
+            <div id="active-flight-banner" class="flight-status-bar hidden">
+                <div>
+                    <h3 style="margin: 0;">Текущий рейс: <span id="banner-flight-num">---</span></h3>
+                    <p style="color: gray; font-size: 0.9rem;">Самолет: <span id="banner-ac">---</span></p>
+                </div>
+                <button class="btn" onclick="showSection('my-flight')">Открыть</button>
+            </div>
+
+            <section id="sec-about">
+                <h2 class="section-title">О Нас</h2>
+                <div class="card">
+                    <p>Добро пожаловать в виртуальное пространство Lufthansa Group. Мы объединяем пилотов, стремящихся к профессионализму и реализму.</p>
+                    <br>
+                    <div style="display: flex; gap: 20px; text-align: center;">
+                        <div style="flex: 1; background: var(--bg-light); padding: 15px; border-radius: 5px;">
+                            <h1 style="color: var(--lh-yellow);">5+</h1>
+                            <p>Авиакомпаний</p>
+                        </div>
+                        <div style="flex: 1; background: var(--bg-light); padding: 15px; border-radius: 5px;">
+                            <h1 style="color: var(--lh-blue);">Global</h1>
+                            <p>Покрытие сети</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="sec-rules" class="hidden">
+                <h2 class="section-title">Правила</h2>
+                <div class="card">
+                    <ul class="rules-list">
+                        <li>Пилот обязан соблюдать субординацию и уважение ко всем участникам группы.</li>
+                        <li>Выполнение рейса должно проходить в реальном времени (без ускорения x2/x4).</li>
+                        <li>Обязательное заполнение полетного плана перед вылетом.</li>
+                        <li>Пилот обязан завершить текущий рейс перед взятием нового.</li>
+                        <li>Использование автопилота разрешено только после набора высоты 1000ft.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section id="sec-fleet" class="hidden">
+                <h2 class="section-title">Наш Флот</h2>
+                <div id="fleet-container" class="grid-cards">
+                    </div>
+            </section>
+
+            <section id="sec-destinations" class="hidden">
+                <h2 class="section-title">Направления</h2>
+                <div style="margin-bottom: 20px;">
+                    <button class="btn" onclick="filterDestinations('all')">Все</button>
+                    <button class="btn" onclick="filterDestinations('EDDF')">Hub: Frankfurt</button>
+                    <button class="btn" onclick="filterDestinations('EDDM')">Hub: Munich</button>
+                    <button class="btn" onclick="filterDestinations('LSZH')">Hub: Zurich</button>
+                </div>
+                <div id="dest-container" class="grid-cards">
+                    </div>
+            </section>
+
+            <section id="sec-generator" class="hidden">
+                <h2 class="section-title">Генератор Рейсов</h2>
+                <div id="generator-locked-msg" class="card hidden" style="text-align: center; border: 2px solid red;">
+                    <h3>У вас уже есть активный рейс!</h3>
+                    <p>Вы не можете сгенерировать новый, пока не завершите текущий.</p>
+                </div>
+
+                <div id="generator-interface" class="generator-form">
+                    <div class="full-width">
+                        <label>Авиакомпания</label>
+                        <select id="gen-airline" onchange="updateHubs()">
+                            <option value="">Выберите а/к...</option>
+                            </select>
+                    </div>
+
+                    <div>
+                        <label>Хаб вылета</label>
+                        <select id="gen-hub" disabled>
+                            <option>Сначала выберите а/к</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label>Длительность полета</label>
+                        <select id="gen-time">
+                            <option value="short">Short Haul (< 3ч)</option>
+                            <option value="medium">Medium Haul (3 - 7ч)</option>
+                            <option value="long">Long Haul (> 7ч)</option>
+                        </select>
+                    </div>
+
+                    <div class="full-width">
+                        <button class="btn btn-yellow" style="width: 100%;" onclick="generateFlight()">Сгенерировать Рейс</button>
+                    </div>
+                </div>
+
+                <div id="generated-result" class="card hidden" style="margin-top: 20px; border: 2px solid var(--lh-yellow);">
+                    <h3>Предложенный рейс</h3>
+                    <div id="gen-info"></div>
+                    <button class="btn" style="margin-top: 10px;" onclick="acceptFlight()">Принять Рейс</button>
+                </div>
+            </section>
+
+            <section id="sec-my-flight" class="hidden">
+                <h2 class="section-title">Мой Активный Рейс</h2>
+                <div id="no-flight-msg" class="card">
+                    <p>Нет активных рейсов. Перейдите в <b style="cursor: pointer; color: var(--lh-blue);" onclick="showSection('generator')">Генератор</b>.</p>
+                </div>
+                
+                <div id="flight-data-card" class="card hidden">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 20px;">
+                        <div>
+                            <h1 id="mf-callsign" style="color: var(--lh-blue);">DLH456</h1>
+                            <p id="mf-route" style="font-size: 1.2rem; font-weight: bold;">EDDF ➝ KJFK</p>
+                        </div>
+                        <div style="text-align: right;">
+                            <span style="background: var(--lh-yellow); padding: 5px 10px; border-radius: 4px; font-weight: bold;">ACTIVE</span>
+                        </div>
+                    </div>
+                    <hr>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px;">
+                        <div>
+                            <p><strong>Самолет:</strong> <span id="mf-aircraft"></span></p>
+                            <p><strong>Время в пути:</strong> <span id="mf-time"></span></p>
+                            <p><strong>Авиакомпания:</strong> <span id="mf-airline"></span></p>
+                        </div>
+                        <div>
+                            <p><strong>Дата регистрации:</strong> <span id="mf-start"></span></p>
+                            <p><strong>Расч. прибытие:</strong> <span id="mf-end"></span></p>
+                        </div>
+                    </div>
+                    <button class="btn" style="background-color: #d9534f; margin-top: 20px; width: 100%;" onclick="finishFlight()">Завершить Рейс</button>
+                </div>
+            </section>
+            
+            <section style="margin-top: 50px;">
+                <h4 style="color: gray; text-transform: uppercase;">Пилоты Авиакомпании</h4>
+                <div class="card" id="pilot-roster-list">
+                    </div>
+             </section>
+
+        </div>
+    </div>
+
+    <script>
+        // --- DATA DATABASE (EDIT HERE) ---
+        
+        // 1. ПИЛОТЫ (Добавляй сюда своих друзей)
+        const pilots = [
+            { callsign: "DLH001", pass: "admin123", name: "Captain Hans" },
+            { callsign: "SWR102", pass: "swiss2024", name: "F/O Markus" },
+            { callsign: "AUA555", pass: "vienna", name: "Capt. Julia" }
+        ];
+
+        // 2. АВИАКОМПАНИИ И ХАБЫ
+        const airlines = [
+            { code: "DLH", name: "Lufthansa", hubs: ["EDDF", "EDDM"] },
+            { code: "SWR", name: "Swiss", hubs: ["LSZH"] },
+            { code: "AUA", name: "Austrian", hubs: ["LOWW"] },
+            { code: "EWG", name: "Eurowings", hubs: ["EDDL", "EDDH"] }
+        ];
+
+        // 3. ФЛОТ (MaxHours = макс длительность полета для этого типа)
+        const fleet = [
+            { type: "Airbus A319", reg: "D-AIBA", maxHours: 5, info: "Short haul narrow body." },
+            { type: "Airbus A320neo", reg: "D-AINA", maxHours: 6, info: "The backbone of our fleet." },
+            { type: "Airbus A321", reg: "D-AISP", maxHours: 6, info: "High capacity narrow body." },
+            { type: "Boeing 747-8", reg: "D-ABYA", maxHours: 16, info: "Queen of the Skies." },
+            { type: "Airbus A350-900", reg: "D-AIXA", maxHours: 18, info: "Modern long haul efficiency." },
+            { type: "Bombardier CRJ900", reg: "D-ACNW", maxHours: 4, info: "Regional jet." }
+        ];
+
+        // 4. НАПРАВЛЕНИЯ (Примеры)
+        const routes = [
+            { dep: "EDDF", arr: "KJFK", time: 9.5, type: "long" },
+            { dep: "EDDF", arr: "EGLL", time: 1.5, type: "short" },
+            { dep: "EDDM", arr: "OMDB", time: 6.5, type: "medium" },
+            { dep: "LSZH", arr: "KJFK", time: 9.0, type: "long" },
+            { dep: "LSZH", arr: "LFPG", time: 1.2, type: "short" },
+            { dep: "LOWW", arr: "VTBS", time: 10.5, type: "long" },
+            { dep: "EDDL", arr: "LEPA", time: 2.5, type: "short" }
+        ];
+
+        // --- SYSTEM STATE ---
+        let currentUser = null;
+        let tempGeneratedFlight = null;
+
+        // --- INIT ---
+        window.onload = function() {
+            // Check if already logged in? (Optional, but for now lets force login)
+            loadFleetUI();
+            loadDestinationsUI();
+            loadAirlineSelect();
+            checkLocalStorage();
+            renderPilotRoster();
+        };
+
+        // --- AUTH ---
+        function attemptLogin() {
+            const call = document.getElementById('callsign').value;
+            const pass = document.getElementById('password').value;
+            
+            const user = pilots.find(p => p.callsign === call && p.pass === pass);
+            
+            if (user) {
+                currentUser = user;
+                document.getElementById('login-screen').classList.add('hidden');
+                document.getElementById('dashboard').classList.remove('hidden');
+                document.getElementById('pilot-name').innerText = `${user.name} (${user.callsign})`;
+                document.getElementById('intro-screen').style.display = 'none'; // remove intro completely
+                showSection('about');
+            } else {
+                document.getElementById('login-error').classList.remove('hidden');
+            }
+        }
+
+        // --- NAVIGATION ---
+        function showSection(id) {
+            // Hide all sections
+            const sections = document.querySelectorAll('section');
+            sections.forEach(s => s.classList.add('hidden'));
+            
+            // Show target
+            document.getElementById(`sec-${id}`).classList.remove('hidden');
+
+            // Nav active state
+            document.querySelectorAll('.nav-link').forEach(n => n.classList.remove('active'));
+            // (Simulated active class logic could be added here)
+        }
+
+        // --- UI POPULATION ---
+        function loadFleetUI() {
+            const container = document.getElementById('fleet-container');
+            fleet.forEach(ac => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+                    <h3>${ac.type}</h3>
+                    <p style="font-size:0.9rem; color:gray;">Max Range: ${ac.maxHours}h</p>
+                    <p>${ac.info}</p>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function loadDestinationsUI() {
+            // Initially load all
+            renderDestinations(routes);
+        }
+
+        function renderDestinations(data) {
+            const container = document.getElementById('dest-container');
+            container.innerHTML = '';
+            data.forEach(r => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+                    <h3>${r.dep} ➝ ${r.arr}</h3>
+                    <p>Time: ${r.time}h</p>
+                    <p>Type: ${r.type.toUpperCase()}</p>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function filterDestinations(hub) {
+            if(hub === 'all') {
+                renderDestinations(routes);
+            } else {
+                const filtered = routes.filter(r => r.dep === hub);
+                renderDestinations(filtered);
+            }
+        }
+
+        function renderPilotRoster() {
+            const list = document.getElementById('pilot-roster-list');
+            let html = '<ul style="list-style:none;">';
+            pilots.forEach(p => {
+                html += `<li style="padding:5px 0; border-bottom:1px solid #eee;">✈ <strong>${p.callsign}</strong> - ${p.name}</li>`;
+            });
+            html += '</ul>';
+            list.innerHTML = html;
+        }
+
+        // --- GENERATOR LOGIC ---
+        function loadAirlineSelect() {
+            const sel = document.getElementById('gen-airline');
+            airlines.forEach(a => {
+                const opt = document.createElement('option');
+                opt.value = a.code;
+                opt.innerText = a.name;
+                sel.appendChild(opt);
+            });
+        }
+
+        function updateHubs() {
+            const code = document.getElementById('gen-airline').value;
+            const hubSel = document.getElementById('gen-hub');
+            hubSel.innerHTML = '';
+            
+            const airline = airlines.find(a => a.code === code);
+            
+            if (airline) {
+                hubSel.disabled = false;
+                if (airline.hubs.length === 1) {
+                    // Lock if only 1 hub
+                    const opt = document.createElement('option');
+                    opt.value = airline.hubs[0];
+                    opt.innerText = airline.hubs[0];
+                    hubSel.appendChild(opt);
+                    hubSel.disabled = true; // User cannot change it
+                } else {
+                    // Allow choice
+                    airline.hubs.forEach(h => {
+                        const opt = document.createElement('option');
+                        opt.value = h;
+                        opt.innerText = h;
+                        hubSel.appendChild(opt);
+                    });
+                }
+            } else {
+                hubSel.disabled = true;
+                hubSel.innerHTML = '<option>Select Airline first</option>';
+            }
+        }
+
+        function generateFlight() {
+            // Check active flight
+            if(localStorage.getItem('myFlight')) {
+                alert("У вас уже есть активный рейс! Завершите его.");
+                return;
+            }
+
+            const airlineCode = document.getElementById('gen-airline').value;
+            const hub = document.getElementById('gen-hub').value;
+            const timeType = document.getElementById('gen-time').value; // short, medium, long
+
+            if (!airlineCode || !hub) { alert("Выберите авиакомпанию и хаб!"); return; }
+
+            // 1. Find suitable route
+            // Logic: Find routes starting from Hub AND matching timeType
+            let suitableRoutes = routes.filter(r => r.dep === hub && r.type === timeType);
+
+            if (suitableRoutes.length === 0) {
+                alert("К сожалению, рейсов с такими параметрами не найдено.");
+                return;
+            }
+
+            // Pick random route
+            const route = suitableRoutes[Math.floor(Math.random() * suitableRoutes.length)];
+
+            // 2. Find suitable aircraft
+            // Logic: Aircraft maxHours must be >= route.time AND (optional) not TOO big for short flights? 
+            // For simplicity: just maxHours check.
+            let suitablePlanes = fleet.filter(ac => ac.maxHours >= route.time);
+            
+            // Extra logic: Don't put A350 (18h range) on a 1.5h flight if possible, 
+            // unless it's the only option. Let's strict it:
+            // if route is short, exclude planes with > 10h range if possible
+            if (route.type === 'short') {
+                const narrowBodies = suitablePlanes.filter(ac => ac.maxHours < 10);
+                if(narrowBodies.length > 0) suitablePlanes = narrowBodies;
+            }
+
+            if (suitablePlanes.length === 0) {
+                alert("Нет подходящего самолета для такой длительности!");
+                return;
+            }
+
+            const plane = suitablePlanes[Math.floor(Math.random() * suitablePlanes.length)];
+
+            // Show Result
+            tempGeneratedFlight = {
+                airline: airlineCode,
+                callsign: airlineCode + Math.floor(Math.random() * 900 + 100),
+                dep: route.dep,
+                arr: route.arr,
+                time: route.time,
+                aircraft: plane.type,
+                regDate: new Date().toLocaleString()
+            };
+
+            const infoDiv = document.getElementById('gen-info');
+            infoDiv.innerHTML = `
+                <p><strong>Рейс:</strong> ${tempGeneratedFlight.callsign}</p>
+                <p><strong>Маршрут:</strong> ${tempGeneratedFlight.dep} - ${tempGeneratedFlight.arr}</p>
+                <p><strong>Самолет:</strong> ${tempGeneratedFlight.aircraft}</p>
+                <p><strong>Время:</strong> ${tempGeneratedFlight.time} ч.</p>
+            `;
+            
+            document.getElementById('generated-result').classList.remove('hidden');
+        }
+
+        function acceptFlight() {
+            if(!tempGeneratedFlight) return;
+            
+            // Calculate Arrival Time (Simulated)
+            const now = new Date();
+            const arrival = new Date(now.getTime() + (tempGeneratedFlight.time * 60 * 60 * 1000));
+            tempGeneratedFlight.arrivalDate = arrival.toLocaleString();
+
+            localStorage.setItem('myFlight', JSON.stringify(tempGeneratedFlight));
+            
+            tempGeneratedFlight = null;
+            document.getElementById('generated-result').classList.add('hidden');
+            checkLocalStorage();
+            showSection('my-flight');
+        }
+
+        // --- FLIGHT MANAGEMENT ---
+        function checkLocalStorage() {
+            const savedData = localStorage.getItem('myFlight');
+            const noFlightMsg = document.getElementById('no-flight-msg');
+            const flightCard = document.getElementById('flight-data-card');
+            const banner = document.getElementById('active-flight-banner');
+            const genLock = document.getElementById('generator-locked-msg');
+            const genForm = document.getElementById('generator-interface');
+
+            if (savedData) {
+                const flight = JSON.parse(savedData);
+                
+                // Update UI for Active Flight
+                noFlightMsg.classList.add('hidden');
+                flightCard.classList.remove('hidden');
+                banner.classList.remove('hidden');
+                genLock.classList.remove('hidden'); // Show "Locked" msg in generator
+                genForm.classList.add('hidden');    // Hide generator form
+
+                // Populate details
+                document.getElementById('mf-callsign').innerText = flight.callsign;
+                document.getElementById('mf-route').innerText = `${flight.dep} ➝ ${flight.arr}`;
+                document.getElementById('mf-aircraft').innerText = flight.aircraft;
+                document.getElementById('mf-time').innerText = flight.time + ' ч.';
+                document.getElementById('mf-airline').innerText = flight.airline;
+                document.getElementById('mf-start').innerText = flight.regDate;
+                document.getElementById('mf-end').innerText = flight.arrivalDate;
+
+                // Update Banner
+                document.getElementById('banner-flight-num').innerText = flight.callsign;
+                document.getElementById('banner-ac').innerText = flight.aircraft;
+
+            } else {
+                noFlightMsg.classList.remove('hidden');
+                flightCard.classList.add('hidden');
+                banner.classList.add('hidden');
+                genLock.classList.add('hidden');
+                genForm.classList.remove('hidden');
+            }
+        }
+
+        function finishFlight() {
+            if(confirm("Вы уверены, что хотите завершить рейс?")) {
+                localStorage.removeItem('myFlight');
+                checkLocalStorage();
+                alert("Рейс завершен. Добро пожаловать домой, капитан.");
+            }
+        }
+
+    </script>
+</body>
+</html>
